@@ -16,7 +16,7 @@ smoother for \eqn{q(b)} and the prior weights, then \eqn{\sigma^2}{sigma2}.
 }
 \usage{
 split_smooth(y, exposure = 1, wavelet = c("haar", "sym8"),
-             sigma2 = c("collapsed", "split"), sigma2_init = 0.5,
+             sigma2 = c("split", "collapsed"), sigma2_init = 0.5,
              tol = 1e-5, tol_sigma2 = 1e-5, maxiter = 100L,
              accel = c("squarem", "none"), threads = 1L, control = list())
 }
@@ -25,7 +25,7 @@ split_smooth(y, exposure = 1, wavelet = c("haar", "sym8"),
 \item{exposure}{Known rate multipliers \eqn{s_i} (library size, bin width,
   ...): a scalar or a vector of the same length as \code{y}. Default 1.}
 \item{wavelet}{\code{"haar"} (default) or \code{"sym8"}; see Details.}
-\item{sigma2}{\code{"collapsed"} (default), \code{"split"}, or a positive
+\item{sigma2}{\code{"split"} (default), \code{"collapsed"}, or a positive
   number to hold \eqn{\sigma^2}{sigma2} fixed.}
 \item{sigma2_init}{Initial \eqn{\sigma^2}{sigma2}.}
 \item{tol}{Relative ELBO tolerance.}
@@ -51,16 +51,15 @@ piecewise-constant, stepwise signals, such as blocks or domains with sharp
 edges, and \code{wavelet = "sym8"} (Daubechies least-asymmetric, 8 vanishing
 moments) for smooth signals. Haar is also somewhat faster.
 
-\strong{The sigma2 update.} \code{"collapsed"} (default) updates
-\eqn{\sigma^2}{sigma2} by the collapsed rule
+\strong{The sigma2 update.} \code{"split"} (default) maximizes the ELBO over
+\eqn{\sigma^2}{sigma2}, so every step of the fit increases the ELBO, though its
+\eqn{\sigma^2}{sigma2} tends to be inflated at low counts. \code{"collapsed"}
+updates \eqn{\sigma^2}{sigma2} by the collapsed rule
 \eqn{\sigma^2 \leftarrow n^{-1}\sum_i [(a_i - m_i)^2 + v_i + (1 - v_i/\sigma^2)^2 \mathrm{Var}_q b_i]}{sigma2 <- mean((a - m)^2 + v + (1 - v/sigma2)^2 Var_q b)},
 where \eqn{a_i, v_i} are the mean and variance of \eqn{q(\mu_i)}{q(mu_i)} and
 \eqn{m_i = E_q b_i}. It uses the exact pointwise posterior variance of
 \eqn{b} and tracks the overdispersion well; this step does not itself
-maximize the ELBO. \code{"split"} maximizes the ELBO over
-\eqn{\sigma^2}{sigma2}, so every step of the fit increases the ELBO, but its
-\eqn{\sigma^2}{sigma2} tends to be inflated at low counts. A number holds
-\eqn{\sigma^2}{sigma2} fixed at that value.
+maximize the ELBO. A number holds \eqn{\sigma^2}{sigma2} fixed at that value.
 
 \strong{Sequence length and missing data.} Any length \eqn{n \ge 4}{n >= 4} is
 accepted. When \eqn{n} is not a power of two the data are padded to the next

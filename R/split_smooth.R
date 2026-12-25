@@ -1,6 +1,6 @@
 # Documentation for these functions is in man/ (hand-written Rd).
 split_smooth <- function(y, exposure = 1, wavelet = c("haar", "sym8"),
-                         sigma2 = c("collapsed", "split"), sigma2_init = 0.5,
+                         sigma2 = c("split", "collapsed"), sigma2_init = 0.5,
                          tol = 1e-5, tol_sigma2 = 1e-5, maxiter = 100L,
                          accel = c("squarem", "none"), threads = 1L, control = list()) {
   call <- match.call()

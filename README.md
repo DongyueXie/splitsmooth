@@ -30,15 +30,16 @@ The default build uses R's compiler flags (`-O2`). Reproduction materials for th
 ## Use
 
     library(splitsmooth)
-    fit <- split_smooth(y)                          # Haar, collapsed sigma2 update
+    fit <- split_smooth(y)                          # Haar, split-ELBO sigma2 update
     fit <- split_smooth(y, wavelet = "sym8")        # smooth signals
-    fit <- split_smooth(y, sigma2 = "split")        # split-ELBO sigma2 update
+    fit <- split_smooth(y, sigma2 = "collapsed")    # collapsed sigma2 update
     fit <- split_smooth(y, exposure = libsize)      # known rate multipliers
     fit$fitted; fit$sigma2; fit$var_log
 
 Wavelet: Haar (default) for stepwise, piecewise-constant signals; Sym8 for smooth
-signals. Defaults: tolerance 1e-5, at most 100 sweeps, SQUAREM acceleration; the
-collapsed update stops on the ELBO or the sigma2 change, whichever comes first.
+signals. Defaults: `sigma2 = "split"`, tolerance 1e-5, at most 100 sweeps,
+SQUAREM acceleration; the optional collapsed update stops on the ELBO or the
+sigma2 change, whichever comes first.
 
 ## Comparison interface
 
